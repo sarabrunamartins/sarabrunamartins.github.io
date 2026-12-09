@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" class="intro dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sara Martins Portfolio</title>
+<meta name="claude:search" content="A product designer's portfolio website with two views: Work, a full-screen carousel of three case studies with title, video area and description, and Initiatives, four photo cards about team, hiring and design-system work. A contact panel opens from the top right. Minimal warm-grey layout with a dark (default) and light theme, set in Geist, built on the shadcn Nova UI kit, with subtle staggered reveal animations.">
+<script>try{if(localStorage.getItem("sm-theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}</script>
+<link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Source of truth: Figma "Section 1" frames + shadcn Nova kit tokens. No values invented except where noted (NOTE). */
+@font-face{font-family:Geist;src:url(fonts/Geist-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(fonts/Geist-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  /* LIGHT = shadcn "Stone" scale, mapped 1:1 onto the Figma roles (no pure white or black):
+     page/popover/active tab stone-50 (was #fff), text stone-900 (was #000), track/hover stone-100 (was #f5f5f5),
+     border stone-200 (was #e5e5e5), inactive bar + placeholder stone-300 (was #d9d9d9), active bar stone-900 (was #1d1d1d) */
+  color-scheme:light;
+  --background:#fafaf9;--foreground:#1c1917;--muted:#f5f5f4;--border:#e7e5e4;--popover:#fafaf9;
+  --tab-active:#fafaf9;--btn-bg:#fafaf9;--hover:#f5f5f4;--ring:#a8a29e;
+  --bar-on:#1c1917;--bar-off:#d6d3d1;--placeholder:#d6d3d1;
+  /* spacing */
+  --2xs:4px;--xs:8px;--md:16px;--gutter:24px;
+  /* radius */
+  --r-sm:6px;--r-lg:10px;--r-xl:14px;--r-2xl:16px;
+  /* effects */
+  --shadow-xs:0 1px 2px 0 #0000000d;
+  --shadow-sm:0 1px 3px 0 #0000001a,0 1px 2px -1px #0000001a;
+  --shadow-lg:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;
+  /* motion */
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
+  --header-h:72px;--pager-h:52px;
+}
+/* DARK = shadcn "Stone" (warm neutral) scale. No pure black/white: page stone-900, text stone-100.
+   Elevation reads as lighter surfaces: page 900 → track/popover 800 → active tab 700. */
+:root.dark{
+  color-scheme:dark;
+  --background:#1c1917;--foreground:#f5f5f4;--muted:#292524;--border:rgb(255 255 255 / .1);--popover:#292524;
+  --tab-active:#44403c;--btn-bg:transparent;--hover:rgb(255 255 255 / .06);--ring:#a8a29e;
+  --bar-on:#f5f5f4;--bar-off:#44403c;--placeholder:#292524;
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:320ms;animation-timing-function:ease}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--background);color:var(--foreground)}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;overflow-x:clip;text-rendering:optimizeLegibility}
+p,h1,h2,h3{margin:0;font-weight:inherit}
+button{font:inherit;color:inherit;margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+/* Type styles (kit) */
+.heading-1{font-weight:500;font-size:40px;line-height:40px;letter-spacing:-1.5px}
+.heading-2{font-weight:500;font-size:26px;line-height:26px;letter-spacing:-1px}
+.heading-4{font-weight:500;font-size:18px;line-height:21.6px;letter-spacing:0}
+.paragraph{font-weight:400;font-size:16px;line-height:24px}
+.paragraph>p+p{margin-top:16px}
+.paragraph-sm{font-weight:400;font-size:14px;line-height:20px}
+.paragraph-sm>p+p{margin-top:14px}
+.paragraph-sm-medium{font-weight:500;font-size:14px;line-height:20px}
+.intro header,.intro main{opacity:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* Header — Frame 1: 3-col grid, px24 py16, gap 8 */
+.site-header{position:sticky;top:0;z-index:20;background:var(--background);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:var(--xs);padding:var(--md) var(--gutter);min-height:var(--header-h)}
+.site-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Tabs (segmented) - Nova */
+.tabs{position:relative;display:flex;align-items:center;padding:var(--2xs);background:var(--muted);border-radius:var(--r-xl);justify-self:center;align-self:start}
+.tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:var(--xs);min-width:32px;min-height:32px;padding:5.5px 10px;border:0;background:none;border-radius:var(--r-lg);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab-indicator{position:absolute;top:var(--2xs);left:0;height:32px;width:0;background:var(--tab-active);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);pointer-events:none}
+.tab-indicator.animate{transition:transform 320ms var(--ease-in-out),width 320ms var(--ease-in-out)}
+/* Button - Nova (outline): stroke is inside in Figma, so padding = 6/10 minus 1px border */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:5px 9px;border:1px solid var(--border);background:var(--btn-bg);border-radius:var(--r-lg);cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color 150ms ease,transform 160ms var(--ease-out);-webkit-tap-highlight-color:transparent}
+.btn:hover{background:var(--hover)}
+.btn:active{transform:scale(.97)}
+.actions{display:flex;align-items:center;gap:var(--xs);justify-self:end}
+/* Theme toggle: Icon Button - Nova at the small (32) size, so it matches Contact's height */
+.icon-btn.sm{position:relative;width:32px;height:32px;padding:7px}
+.theme-toggle svg{position:absolute;inset:7px;transition:opacity 200ms ease,transform 300ms var(--ease-out)}
+.theme-toggle .moon,.dark .theme-toggle .sun{opacity:1;transform:none}
+.theme-toggle .sun,.dark .theme-toggle .moon{opacity:0;transform:rotate(-45deg) scale(.6)}
+/* Icon Button - Nova (outline) 36×36 */
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:9px;border:1px solid var(--border);background:transparent;border-radius:var(--r-lg);cursor:pointer;transition:background-color 150ms ease,opacity 200ms ease,transform 160ms var(--ease-out);-webkit-tap-highlight-color:transparent}
+.icon-btn:hover:not(:disabled){background:var(--hover)}
+.icon-btn:active:not(:disabled){transform:scale(.97)}
+.icon-btn:disabled{opacity:.5;cursor:default}
+.icon{width:16px;height:16px;flex:none;display:block}
+@media (max-width:599px){.site-header{padding-inline:var(--md)}}
+@media (max-width:459px){
+  .site-header{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--xs)}
+  .tabs{grid-column:1/-1;grid-row:2}
+}
+</style>
+<header class="site-header">
+  <p class="site-name paragraph-sm-medium" data-intro>Sara Martins</p>
+  <nav class="tabs" role="tablist" aria-label="Sections" data-intro>
+    <span class="tab-indicator" aria-hidden="true"></span>
+    <button class="tab paragraph-sm-medium" role="tab" id="tab-work" aria-controls="work-panel" data-view="work">Work</button>
+    <button class="tab paragraph-sm-medium" role="tab" id="tab-initiatives" aria-controls="initiatives-panel" data-view="initiatives">Initiatives</button>
+  </nav>
+  <div class="actions" data-intro>
+    <button class="icon-btn sm theme-toggle" id="theme-toggle" aria-label="Switch to light mode">
+      <svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      <svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+    <button class="btn contact-btn paragraph-sm-medium" id="contact-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="contact">Contact</button>
+  </div>
+</header>
+
+<main>
+<style>
+/* WORK — Frame 2: px16 py24 gap16; inner row gap 24; side columns 232; media radius 12 */
+.work{display:flex;flex-direction:column;min-height:calc(100vh - var(--header-h));min-height:calc(100svh - var(--header-h))}
+.work[hidden]{display:none}
+.stage{flex:1;display:flex;align-items:center;gap:var(--md);padding:var(--gutter) var(--md)}
+.slides{position:relative;flex:1;align-self:stretch;display:flex;touch-action:pan-y}
+.slide{flex:1;display:flex;align-items:flex-start;gap:var(--gutter)}
+.slide[hidden]{display:none}
+.slide.leaving{position:absolute;inset:0;pointer-events:none}
+.slide-meta{flex:none;width:232px;display:flex;flex-direction:column;gap:var(--md)}
+.slide-media{flex:1;align-self:stretch;min-height:360px;background:var(--placeholder);border-radius:12px;overflow:hidden}
+.slide-media.has-video{background:none;border-radius:0;overflow:visible;container-type:size;display:flex;justify-content:center;align-items:center}
+/* Video frame: largest box with the video's own ratio that fits the media column, centred both ways */
+.frame{flex:none;aspect-ratio:var(--ar);height:100%;width:min(100cqw,calc(100cqh * var(--ar)))}
+@supports (width:1cqw){.frame{height:auto}}
+.frame video{display:block;width:100%;height:100%;object-fit:cover}
+.frame.screen{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+/* Phone: the bezel outline is cut out with a mask, so the video is transparent on any background */
+.frame.phone video{-webkit-mask:var(--mask) center/100% 100% no-repeat;mask:var(--mask) center/100% 100% no-repeat}
+.slide-desc{flex:none;width:232px}
+/* word mask for the title reveal; padding keeps descenders unclipped */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.w>span{display:inline-block}
+/* Pager — Frame 3: p24, bars 63×4, gap 8, radius 4 */
+.pager{display:flex;align-items:center;justify-content:center;padding:var(--gutter)}
+.bars{display:flex;gap:var(--xs)}
+.bar{position:relative;width:63px;height:4px;padding:0;border:0;border-radius:4px;background:var(--bar-off);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bar::before{content:"";position:absolute;inset:-12px -4px}
+.bar i{position:absolute;inset:0;border-radius:4px;background:var(--bar-on);transform:scaleX(0);transform-origin:left;transition:transform 560ms var(--ease-out)}
+.bar[aria-current="true"] i{transform:scaleX(1)}
+.pager .icon-btn{display:none}
+
+/* Tablet: text row on top, media fills the rest */
+@media (max-width:1099px){
+  .slide{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(360px,1fr);grid-template-areas:"meta desc" "media media";gap:var(--gutter)}
+  .slide-meta{grid-area:meta;width:auto}
+  .slide-desc{grid-area:desc;width:auto;max-width:560px}
+  .slide-media{grid-area:media;min-height:0}
+}
+/* Mobile: stacked, arrows move into the sticky pager */
+@media (max-width:599px){
+  .stage{padding:var(--gutter) var(--md) 0}
+  .stage>.icon-btn{display:none}
+  .slide{display:flex;flex-direction:column;gap:var(--gutter)}
+  .slide.leaving{bottom:auto}
+  .slide-meta,.slide-desc{width:100%;max-width:none}
+  .slide-media{flex:none;align-self:stretch;width:100%;aspect-ratio:632/656;min-height:0}
+  .slide-media.has-video{aspect-ratio:var(--ar);max-height:70vh;max-height:70svh}
+  .pager{position:sticky;bottom:0;z-index:5;justify-content:space-between;padding:var(--md);background:var(--background)}
+  .pager .icon-btn{display:inline-flex}
+}
+</style>
+<section class="work view" id="work-panel" role="tabpanel" aria-labelledby="tab-work" aria-roledescription="carousel">
+  <div class="stage">
+    <button class="icon-btn prev" aria-label="Previous project"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
+    <div class="slides" id="slides" aria-live="polite"></div>
+    <button class="icon-btn next" aria-label="Next project"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="pager">
+    <button class="icon-btn prev" aria-label="Previous project"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
+    <div class="bars" id="bars" role="group" aria-label="Choose project"></div>
+    <button class="icon-btn next" aria-label="Next project"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<style>
+/* INITIATIVES
+   Desktop (1200+): a fixed photo on the left crossfades as each story reaches the focus line on the right; the others dim.
+   Tablet (768–1199): rows, photo | text. Mobile (<768): stacked, photo, title, text.
+   Rhythm: photo → text 24, title → description 12, paragraphs 16. Photos: 3:2, radius 12 (same as Work media). */
+.initiatives{padding:var(--gutter) 68px 96px}
+.initiatives[hidden]{display:none}
+.cards{list-style:none;margin:0;padding:0}
+.pic{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--placeholder)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.text{display:flex;flex-direction:column;gap:12px}
+.await .pic,.await h2,.await .paragraph p{opacity:0}
+.stage-pics{display:none}
+
+@media (min-width:1200px){
+  .initiatives{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:48px;align-items:start;padding-bottom:30vh;padding-bottom:30svh}
+  /* Sits under the sticky header (72) + 24; never taller than the screen allows, cropping the photo instead */
+  .stage-pics{display:block;position:sticky;top:96px;aspect-ratio:3/2;max-height:calc(100vh - 120px);max-height:calc(100svh - 120px);border-radius:12px;overflow:hidden;background:var(--placeholder)}
+  .stage-pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity 600ms ease,transform 900ms var(--ease-out)}
+  .stage-pics img.on{opacity:1;transform:none}
+  .cards{display:flex;flex-direction:column}
+  .card{min-height:60vh;min-height:60svh}
+  .card .pic{display:none}
+  .card .text{transition:opacity 400ms ease}
+  .card:not(.is-active) .text{opacity:.3}
+}
+@media (min-width:768px) and (max-width:1199px){
+  .cards{display:flex;flex-direction:column;gap:48px}
+  .card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--gutter) 48px;align-items:start}
+}
+@media (max-width:767px){
+  .cards{display:flex;flex-direction:column;gap:48px}
+  .card{display:flex;flex-direction:column;gap:var(--gutter)}
+}
+@media (max-width:599px){
+  .initiatives{padding:var(--gutter) var(--md) 64px}
+}
+</style>
+<section class="initiatives view" id="initiatives-panel" role="tabpanel" aria-labelledby="tab-initiatives" hidden>
+  <div class="stage-pics" aria-hidden="true"></div>
+  <ul class="cards">
+    <li class="card">
+      <div class="pic"><img src="assets/learning-fridays.webp" width="1400" height="872" alt="Learning Fridays illustration: a pencil on a lilac background" loading="lazy"></div>
+      <div class="text">
+        <h2 class="heading-2">AI learning chats</h2>
+        <div class="paragraph">
+          <p>I got the design team together to talk about how AI is changing the way we work. It started as a way to stop each of us figuring it out alone.</p>
+          <p>In one of those chats, we shared on an old frustration: nobody could easily find past research. It existed, just tucked away in someone’s private folder. So I sat with that problem and wrote a proposal: not another attempt of a repository—we needed to open our research to the product org, and let Claude do the finding.</p>
+        </div>
+      </div>
+    </li>
+    <li class="card">
+      <div class="pic"><img src="assets/rituals.webp" width="1400" height="1050" alt="Sara smiling across the table during an in-person session" loading="lazy"></div>
+      <div class="text">
+        <h2 class="heading-2">Rituals that raise the bar</h2>
+        <div class="paragraph">
+          <p>I keep experimenting with how the team gives feedback: silent critique, in-person critique whenever we can get together, and critique as a tool for generating ideas, not just a final check.</p>
+          <p>I also brought design sprints into the company and co-ran user interviews at company events and beyond, so teams make decisions together and hear from users first-hand.</p>
+        </div>
+      </div>
+    </li>
+    <li class="card">
+      <div class="pic"><img src="assets/uni-talks.webp?v=3" width="1228" height="854" alt="Sara presenting app screens on a projector at a university" loading="lazy"></div>
+      <div class="text">
+        <h2 class="heading-2">Building a talent pipeline</h2>
+        <div class="paragraph">
+          <p>UX design still had no dedicated degree in Portugal. When the company I worked at was struggling to hire product designers, I started speaking at universities, so students in design and related courses would know this career, and us, by name.</p>
+          <p>I saw it through on the other side too, reviewing portfolios and interviewing candidates on hiring panels. It became something I love: being the person who shows the next generation this path exists.</p>
+        </div>
+      </div>
+    </li>
+    <li class="card">
+      <div class="pic"><img src="assets/design-system.webp?v=1" width="1400" height="919" alt="Printify app design system: colour palette, buttons, cards, spacing grid and illustrations" loading="lazy"></div>
+      <div class="text">
+        <h2 class="heading-2">Printify’s design system</h2>
+        <div class="paragraph">
+          <p>Printify’s design system was built for the web, and on our iOS and Android apps, you could tell.</p>
+          <p>I’ve always loved app design. I’m the person who listens to WWDC and Google I/O for fun, so I went for it. I kept the brand we had and rebuilt the system around how iOS and Android actually work. It kept growing long after I left, which I take as a good sign.</p>
+        </div>
+      </div>
+    </li>
+  </ul>
+</section>
+</main>
+
+<style>
+/* Dialog - Nova: 390 wide, radius 16, border, shadow-lg; header p16 (heading 4 + x); slot p16 gap16. Anchored 11px under Contact, as in Figma */
+.dialog{position:fixed;z-index:30;right:var(--gutter);width:390px;max-width:calc(100vw - 2 * var(--md));background:var(--popover);border:1px solid var(--border);border-radius:var(--r-2xl);box-shadow:var(--shadow-lg);overflow:clip;transform-origin:top right}
+.dialog[hidden]{display:none}
+.dialog-header{display:flex;align-items:center;justify-content:space-between;padding:var(--md)}
+.close{position:relative;width:16px;height:16px;padding:0;border:0;background:none;cursor:pointer;border-radius:var(--r-sm)}
+.close::before{content:"";position:absolute;inset:-10px}
+.dialog-body{display:flex;flex-direction:column;gap:var(--md);padding:var(--md)}
+.contact-row{display:flex;align-items:center;justify-content:space-between;gap:var(--md)}
+.contact-row .value{overflow-wrap:anywhere}
+@media (max-width:599px){.dialog{right:var(--md);left:var(--md);width:auto;max-width:none}}
+</style>
+<div class="dialog" id="contact" role="dialog" aria-labelledby="contact-title" hidden>
+  <div class="dialog-header">
+    <h2 class="heading-4" id="contact-title">Contact</h2>
+    <button class="close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="dialog-body">
+    <div class="contact-row">
+      <div><p class="paragraph-sm">Email</p><a class="value paragraph-sm-medium" id="email" href="mailto:productdesignbysara@gmail.com" style="text-decoration:none">productdesignbysara@gmail.com</a></div>
+      <button class="btn paragraph-sm-medium" id="copy-email">Copy</button>
+    </div>
+    <div class="contact-row">
+      <div><p class="paragraph-sm">LinkedIn</p><p class="value paragraph-sm-medium">in/sara-martins</p></div>
+      <a class="btn paragraph-sm-medium" href="https://www.linkedin.com/in/sara-martins-80b00ba8/" target="_blank" rel="noopener">Open</a>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const PROJECTS = [
+  { title: "Printify’s MCP", sub: "Printify | Claude MCP app", video: { src: "assets/printify-mcp.mp4", poster: "assets/printify-mcp-poster.webp", w: 692, h: 1422, kind: "phone", mask: "assets/phone-mask.png" }, desc: [
+    "At a certain scale, creating products one by one stops being a workflow and becomes a bottleneck. For high-volume sellers running catalogues of hundreds of products, that’s every day.",
+    "In interviews, we saw them gravitating towards automated AI flows, so we met them where they were heading. The Printify MCP app is a native integration in Claude that lets sellers create products, manage orders and more, much faster and connected to the other apps they already use.",
+    "Our goal: cut the time it takes high-volume sellers to get a catalogue live, measured in products created per seller each week."
+  ]},
+  { title: "Printify’s Product Creator", sub: "Printify | Web & app", video: { src: "assets/printify-creator.mp4?v=2", poster: "assets/printify-creator-poster.webp?v=2", w: 1584, h: 1080, kind: "screen" }, desc: [
+    "Millions of printed products, like graphic t-shirts and caps, are sold online. Some sellers stand out and catch buyers’ attention with personalisable designs.",
+    "Personalised designs sell 30% more than regular ones, yet most creators didn’t offer them: every order meant heavy manual work, so they were missing a chance to grow.",
+    "So we automated personalisation. Mark a text or image layer as personalisable, and we swap in each buyer’s details automatically before review and fulfilment.",
+    "Our goal: get more sellers offering personalised products, and turn that 30% sales lift into growth for their business."
+  ]},
+  { title: "Farfetch’s highest tier experience", sub: "Farfetch | App", video: { src: "assets/farfetch-concierge.mp4", poster: "assets/farfetch-concierge-poster.webp", w: 692, h: 1422, kind: "phone", mask: "assets/phone-mask-farfetch.png" }, desc: [
+    "One of the biggest perks for Farfetch’s top-tier clients, Private Clients, is being able to ask: “Can you find me this item?”",
+    "Having a hard-to-find piece sourced for them is the strongest sign that a Private Client is engaged and will stay. So we brought it into the app, as an exclusive feature only Private Clients can see.",
+    "Our goal: keep Private Clients engaged and coming back, with every sourced item a reason to stay."
+  ]}
+];
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const EASE = "cubic-bezier(.23,1,.32,1)";
+const anim = (el, kf, opt) => reduce.matches ? null : el.animate(kf, { easing: EASE, fill: "backwards", ...opt });
+const words = t => t.split(" ").map(w => `<span class="w"><span>${w}</span></span>`).join(" ");
+
+/* ---------- render slides + bars ---------- */
+const slidesEl = $("#slides"), barsEl = $("#bars");
+slidesEl.innerHTML = PROJECTS.map((p, i) => `
+  <article class="slide" id="slide-${i}" aria-roledescription="slide" aria-label="${i + 1} of ${PROJECTS.length}" ${i ? "hidden" : ""}>
+    <div class="slide-meta">
+      <h1 class="heading-1">${words(p.title)}</h1>
+      <p class="paragraph-sm">${p.sub}</p>
+    </div>
+    ${p.video
+      ? `<div class="slide-media has-video" style="--ar:${(p.video.w / p.video.h).toFixed(5)}"><div class="frame ${p.video.kind}"${p.video.mask ? ` style="--mask:url(${p.video.mask})"` : ""}><video muted playsinline loop preload="none" disablepictureinpicture poster="${p.video.poster}" width="${p.video.w}" height="${p.video.h}" aria-label="${p.title} walkthrough"><source src="${p.video.src}" type="video/mp4"></video></div></div>`
+      : `<div class="slide-media" role="img" aria-label="${p.title} video placeholder"></div>`}
+    <div class="slide-desc paragraph-sm">${p.desc.map(d => `<p>${d}</p>`).join("")}</div>
+  </article>`).join("");
+barsEl.innerHTML = PROJECTS.map((p, i) => `<button class="bar" aria-label="${p.title}" aria-controls="slide-${i}"><i></i></button>`).join("");
+const slides = $$(".slide"), bars = $$(".bar");
+
+/* Video loading: nothing downloads until needed. Posters (12–45 KB) paint instantly; the visible
+   project's video loads and plays; once it can play through, the next project's video preloads. */
+const vid = i => slides[i] && $("video", slides[i]);
+function warm(i) { const v = vid(i); if (v && v.preload !== "auto") { v.preload = "auto"; v.load(); } }
+function playCurrent() {
+  slides.forEach((s, i) => { const v = vid(i); if (v && i !== current) { v.pause(); } });
+  const v = vid(current);
+  if (!v) return;
+  if (view !== "work" || document.hidden) return v.pause();
+  warm(current);
+  if (!reduce.matches) v.play().catch(() => {});
+  const next = () => { warm((current + 1) % N); warm((current - 1 + N) % N); };
+  v.readyState >= 4 ? next() : v.addEventListener("canplaythrough", next, { once: true });
+}
+document.addEventListener("visibilitychange", () => document.hidden ? slides.forEach((s, i) => vid(i) && vid(i).pause()) : playCurrent());
+/* reduced motion: no autoplay, tap the video to play/pause */
+slidesEl.addEventListener("click", e => { const v = e.target.closest("video"); if (v && reduce.matches) v.paused ? v.play().catch(() => {}) : v.pause(); });
+
+function enterSlide(s, dir, delay = 0) {
+  $$(".w>span", s).forEach((el, i) => anim(el, [{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 760, delay: delay + i * 40 }));
+  anim($(".slide-meta>p", s), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: delay + 160 });
+  anim($(".slide-media", s), [{ opacity: 0, transform: `translateX(${dir * 24}px) scale(.985)`, filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 800, delay: delay + 60 });
+  $$(".slide-desc p", s).forEach((el, i) => anim(el, [{ opacity: 0, transform: "translateY(8px)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 640, delay: delay + 200 + i * 70 }));
+}
+
+let current = 0;
+function updateControls(dir = 1) {
+  bars.forEach((b, i) => {
+    b.firstChild.style.transformOrigin = (i === current) === (dir > 0) ? "left" : "right";
+    b.setAttribute("aria-current", i === current);
+  });
+
+}
+/* Loops: next from the last project goes to the first, still moving "forward" (and vice versa) */
+const N = PROJECTS.length;
+const step = d => go((current + d + N) % N, d);
+function go(to, forceDir) {
+  if (to < 0 || to >= N || to === current) return;
+  const dir = forceDir || (to > current ? 1 : -1), from = slides[current], next = slides[to];
+  slides.forEach(s => s.getAnimations({ subtree: true }).forEach(a => a.cancel()));
+  slides.forEach(s => { if (s !== from && s !== next) { s.hidden = true; s.classList.remove("leaving"); } });
+  current = to; updateControls(dir);
+  next.hidden = false; next.classList.remove("leaving");
+  from.classList.add("leaving");
+  const out = anim(from, [{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: `translateX(${-dir * 12}px)`, filter: "blur(4px)" }], { duration: 240, fill: "forwards" });
+  const done = () => { if (slides[current] !== from) { from.hidden = true; from.classList.remove("leaving"); out && out.cancel(); const v = $("video", from); if (v) { v.pause(); v.currentTime = 0; } } };
+  out ? out.finished.then(done, () => {}) : done();
+  enterSlide(next, dir, 100);
+  playCurrent();
+  if (scrollY > 8) scrollTo({ top: 0, behavior: reduce.matches ? "auto" : "smooth" });
+}
+$$(".prev").forEach(b => b.addEventListener("click", () => step(-1)));
+$$(".next").forEach(b => b.addEventListener("click", () => step(1)));
+bars.forEach((b, i) => b.addEventListener("click", () => go(i)));
+
+/* swipe */
+let sx = null, sy = 0;
+slidesEl.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
+slidesEl.addEventListener("pointerup", e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+});
+slidesEl.addEventListener("pointercancel", () => sx = null);
+
+/* ---------- views (tabs) ---------- */
+const tabs = $$(".site-header .tab"), indicator = $(".site-header .tab-indicator");
+let view = null;
+function placeIndicator(t) { indicator.style.width = t.offsetWidth + "px"; indicator.style.transform = `translateX(${t.offsetLeft}px)`; }
+function enterView(v, delay = 0) {
+  if (v === "work") return enterSlide(slides[current], 1, delay);
+  revealCards(delay);
+}
+/* Cards reveal as they scroll into view (all at once if they already fit on screen) */
+let cardIO = null;
+function revealCards(delay = 0) {
+  const cards = $$(".card");
+  if (getComputedStyle(stage).display !== "none") anim(stage, [{ opacity: 0, transform: "translateY(16px) scale(.98)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 800, delay });
+  if (cardIO) cardIO.disconnect();
+  cards.forEach(c => c.getAnimations({ subtree: true }).forEach(a => a.cancel()));
+  if (reduce.matches || !("IntersectionObserver" in window)) return cards.forEach(c => c.classList.remove("await"));
+  cards.forEach(c => c.classList.add("await"));
+  let first = true;
+  cardIO = new IntersectionObserver(entries => {
+    let k = 0;
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      cardIO.unobserve(e.target);
+      const c = e.target, d = (first ? delay : 0) + k++ * 90;
+      c.classList.remove("await");
+      anim($(".pic", c), [{ opacity: 0, transform: "translateY(16px) scale(.98)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 800, delay: d });
+      $$("h2, .paragraph p", c).forEach((el, j) => anim(el, [{ opacity: 0, transform: "translateY(8px)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 640, delay: d + 140 + j * 60 }));
+    });
+    first = false;
+  }, { rootMargin: "0px 0px -8% 0px" });
+  cards.forEach(c => cardIO.observe(c));
+}
+
+function show(v, { initial = false } = {}) {
+  if (v === view) return;
+  const prev = view && $("#" + view + "-panel"); view = v;
+  tabs.forEach(t => { const on = t.dataset.view === v; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on) placeIndicator(t); });
+  const next = $("#" + v + "-panel");
+  const swap = () => { $$(".view").forEach(el => el.hidden = el !== next); if (v === "initiatives") setActive(0); playCurrent(); scrollTo(0, 0); enterView(v, initial ? 180 : 0); };
+  if (!prev) return swap();
+  prev.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  const out = anim(prev, [{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(4px)" }], { duration: 180, fill: "forwards" });
+  out ? out.finished.then(() => { out.cancel(); if (view === v) swap(); }, () => {}) : swap();
+}
+tabs.forEach(t => {
+  t.addEventListener("click", () => { indicator.classList.add("animate"); show(t.dataset.view); history.replaceState(null, "", "#" + t.dataset.view); });
+  t.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const o = tabs[(tabs.indexOf(t) + 1) % 2]; o.focus(); o.click(); e.preventDefault(); e.stopPropagation(); } });
+});
+addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v === "work" || v === "initiatives") { indicator.classList.add("animate"); show(v); } });
+addEventListener("resize", () => { const t = tabs.find(t => t.dataset.view === view); if (t) placeIndicator(t); });
+
+/* ---------- contact dialog ---------- */
+const dlg = $("#contact"), cbtn = $("#contact-btn");
+const placeDialog = () => { dlg.style.top = cbtn.getBoundingClientRect().bottom + 11 + "px"; };
+function openDialog() {
+  placeDialog(); dlg.hidden = false; cbtn.setAttribute("aria-expanded", "true");
+  anim(dlg, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 220 });
+  $(".close", dlg).focus({ preventScroll: true });
+}
+function closeDialog(focusBack = true) {
+  if (dlg.hidden) return;
+  cbtn.setAttribute("aria-expanded", "false");
+  const a = anim(dlg, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.97)" }], { duration: 150, fill: "forwards" });
+  const fin = () => { dlg.hidden = true; a && a.cancel(); };
+  a ? a.finished.then(fin, () => {}) : fin();
+  if (focusBack) cbtn.focus({ preventScroll: true });
+}
+cbtn.addEventListener("click", () => dlg.hidden ? openDialog() : closeDialog());
+$(".close", dlg).addEventListener("click", () => closeDialog());
+document.addEventListener("pointerdown", e => { if (!dlg.hidden && !dlg.contains(e.target) && !cbtn.contains(e.target)) closeDialog(false); });
+addEventListener("resize", () => { if (!dlg.hidden) placeDialog(); });
+$("#copy-email").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText($("#email").textContent); b.textContent = "Copied"; } catch { b.textContent = "Copy failed"; }
+  setTimeout(() => b.textContent = "Copy", 1600);
+});
+
+/* theme */
+const themeBtn = $("#theme-toggle");
+const syncThemeLabel = () => themeBtn.setAttribute("aria-label", document.documentElement.classList.contains("dark") ? "Switch to light mode" : "Switch to dark mode");
+syncThemeLabel();
+themeBtn.addEventListener("click", () => {
+  const apply = () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    try { localStorage.setItem("sm-theme", dark ? "dark" : "light"); } catch {}
+    syncThemeLabel();
+  };
+  if (document.startViewTransition && !reduce.matches) document.startViewTransition(apply); else apply();
+});
+
+/* keyboard */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") return closeDialog();
+  if (view !== "work" || !dlg.hidden || e.target.closest("[role=tablist]")) return;
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+
+/* ---------- Initiatives: fixed photo + scrolling stories (desktop) ---------- */
+const initEl = $("#initiatives-panel"), stage = $(".stage-pics", initEl);
+const iCards = $$(".card", initEl);
+stage.innerHTML = iCards.map(c => { const im = $(".pic img", c); return im ? `<img src="${im.getAttribute("src")}" alt="" decoding="async">` : "<img alt=\"\">"; }).join("");
+const stageImgs = $$("img", stage);
+let activeCard = -1;
+function setActive(i) {
+  if (i === activeCard) return; activeCard = i;
+  iCards.forEach((c, k) => c.classList.toggle("is-active", k === i));
+  stageImgs.forEach((im, k) => im.classList.toggle("on", k === i));
+}
+setActive(0);
+/* The story in focus is the last one whose top has passed 45% of the screen height (the end of the page always shows the last).
+   Measured on every scroll frame, so fast scrolling never skips a story. */
+let focusQueued = false;
+function pickFocus() {
+  focusQueued = false;
+  if (initEl.hidden || getComputedStyle(stage).display === "none") return;
+  const line = innerHeight * 0.45;
+  let i = 0;
+  iCards.forEach((c, k) => { if (c.getBoundingClientRect().top <= line) i = k; });
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) i = iCards.length - 1;
+  setActive(i);
+}
+const queueFocus = () => { if (!focusQueued) { focusQueued = true; requestAnimationFrame(pickFocus); } };
+addEventListener("scroll", queueFocus, { passive: true });
+addEventListener("resize", queueFocus);
+
+
+/* ---------- first load ---------- */
+updateControls();
+const start = () => {
+  document.documentElement.classList.remove("intro");
+  $$("[data-intro]").forEach((el, i) => anim(el, [{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 70 }));
+  const h = location.hash.slice(1);
+  show(h === "initiatives" ? "initiatives" : "work", { initial: true });
+};
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]).then(start);
+}
+</script>
+</body>
+</html>
