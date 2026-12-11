@@ -167,6 +167,12 @@ a { color: inherit; }
 /* Impact: one number pinned to the bottom of the title column, under a hairline */
 .impact { margin-top: auto; padding-top: var(--md); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--xs); }
 .impact .paragraph-sm { color: var(--muted-foreground); }
+/* Prototype toggle: the header Tabs, with icons; the pressed one takes the active surface */
+.view-toggle { align-self: flex-start; }
+.view-toggle .tab { color: var(--muted-foreground); transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.view-toggle .tab:hover { color: var(--foreground); }
+.view-toggle .tab[aria-pressed="true"] { color: var(--foreground); background: var(--tab-active); box-shadow: var(--shadow-sm); }
+.view-toggle .tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .slide-desc { flex: none; width: 232px; }
 .slide-media { flex: 1; align-self: stretch; min-height: 360px; background: var(--placeholder); border-radius: 12px; overflow: hidden; }
 .slide-media.has-video { display: flex; align-items: center; justify-content: center; background: none; border-radius: 0; overflow: visible; container-type: size; }
@@ -191,12 +197,15 @@ a { color: inherit; }
 .bar i { position: absolute; inset: 0; border-radius: 4px; background: var(--bar-on); transform: scaleX(0); transform-origin: left; transition: transform 560ms var(--ease-out); }
 .bar[aria-current="true"] i { transform: scaleX(1); }
 
-/* Tablet: text row on top, media below */
+/* Tablet: title on top, then the media, then the description with the result beside it */
 @media (max-width: 1099px) {
-  .slide { display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto minmax(360px, 1fr); grid-template-areas: "meta desc" "media media"; gap: var(--gutter); }
-  .slide-meta { grid-area: meta; width: auto; }
+  .slide { display: grid; grid-template-columns: minmax(0, 1fr) 232px; grid-template-areas: "head head" "media media" "desc impact"; align-content: start; gap: var(--gutter); }
+  .slide-meta { display: contents; }
+  .slide-head { grid-area: head; }
+  .slide-media { grid-area: media; min-height: 0; margin-bottom: var(--gutter); } /* 48px to the text below */
+  .slide-media.has-video { width: 100%; aspect-ratio: var(--ar); max-height: 70vh; max-height: 70svh; }
   .slide-desc { grid-area: desc; width: auto; max-width: 560px; }
-  .slide-media { grid-area: media; min-height: 0; }
+  .impact { grid-area: impact; align-self: start; margin-top: 0; }
 }
 /* Mobile: stacked; the arrows move into a sticky pager */
 @media (max-width: 599px) {
@@ -373,6 +382,7 @@ a { color: inherit; }
 const PROJECTS = [
   {
     title: "Printify’s MCP",
+    role: "Principal product designer",
     sub: "Printify | Claude MCP app",
     video: { src: "assets/printify-mcp.mp4", poster: "assets/printify-mcp-poster.webp", w: 692, h: 1422, kind: "phone", mask: "assets/phone-mask.png" },
     desc: [
@@ -383,8 +393,12 @@ const PROJECTS = [
   },
   {
     title: "Printify’s Product Creator",
-    sub: "Printify | Web & app",
-    video: { src: "assets/printify-creator.mp4?v=3", poster: "assets/printify-creator-poster.webp?v=3", w: 1584, h: 1080, kind: "screen" },
+    role: "Principal product designer",
+    sub: "Printify | Web",
+    video: [ /* several videos: a Mobile / Desktop toggle switches between them */
+      { label: "Mobile", src: "assets/printify-creator-mobile.mp4", poster: "assets/printify-creator-mobile-poster.webp", w: 696, h: 1422, kind: "phone", mask: "assets/phone-mask-creator.png" },
+      { label: "Desktop", src: "assets/printify-creator.mp4?v=3", poster: "assets/printify-creator-poster.webp?v=3", w: 1584, h: 1080, kind: "screen" }
+    ],
     desc: [
       "Millions of printed products, like graphic t-shirts and caps, are sold online. Some sellers stand out and catch buyers’ attention with personalisable designs.",
       "Personalised designs sell 30% more than regular ones, yet most creators didn’t offer them: every order meant heavy manual work, so they were missing a chance to grow.",
@@ -394,13 +408,14 @@ const PROJECTS = [
   },
   {
     title: "Farfetch’s highest tier experience",
-    sub: "Farfetch | App",
+    role: "Product designer",
+    sub: "Farfetch | Native app",
     video: { src: "assets/farfetch-concierge.mp4", poster: "assets/farfetch-concierge-poster.webp", w: 692, h: 1422, kind: "phone", mask: "assets/phone-mask-farfetch.png" },
     desc: [
       "One of the biggest perks for Farfetch’s top-tier clients, Private Clients, is being able to ask: “Can you find me this item?”",
-      "Having a hard-to-find piece sourced for them is the strongest sign that a Private Client is engaged and will stay. So we brought it into the app, as an exclusive feature only Private Clients can see.",
-      "Our goal: keep Private Clients engaged and coming back, with every sourced item a reason to stay."
-    ]
+      "Having a hard-to-find piece sourced for them is the strongest sign that a Private Client is engaged and will stay. So we brought it into the app, as an exclusive feature only Private Clients can see."
+    ],
+    impact: { label: "Most Private Clients who requested once requested again." }
   }
 ];
 
@@ -431,16 +446,32 @@ let current = 0;
 
 const wordMasks = text => text.split(" ").map(w => `<span class="w"><span>${w}</span></span>`).join(" ");
 
+const videosOf = project => [].concat(project.video || []);
+const ratioOf = v => (v.w / v.h).toFixed(5);
+const ICONS = {
+  Mobile: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  Desktop: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>'
+};
+
 function mediaMarkup(project) {
-  const v = project.video;
-  if (!v) return `<div class="slide-media" role="img" aria-label="${project.title} video placeholder"></div>`;
-  const ratio = (v.w / v.h).toFixed(5);
-  const mask = v.mask ? ` style="--mask:url(${v.mask})"` : "";
-  return `<div class="slide-media has-video" style="--ar:${ratio}">
-      <div class="frame ${v.kind}"${mask}>
-        <video muted playsinline loop preload="none" disablepictureinpicture poster="${v.poster}" width="${v.w}" height="${v.h}" aria-label="${project.title} walkthrough"><source src="${v.src}" type="video/mp4"></video>
-      </div>
-    </div>`;
+  const videos = videosOf(project);
+  if (!videos.length) return `<div class="slide-media" role="img" aria-label="${project.title} video placeholder"></div>`;
+  const frames = videos.map((v, i) => {
+    const mask = v.mask ? ` style="--mask:url(${v.mask})"` : "";
+    const label = v.label ? `${project.title}, ${v.label.toLowerCase()} walkthrough` : `${project.title} walkthrough`;
+    return `<div class="frame ${v.kind}"${mask}${i ? " hidden" : ""}>
+        <video muted playsinline loop preload="none" disablepictureinpicture poster="${v.poster}" width="${v.w}" height="${v.h}" aria-label="${label}"><source src="${v.src}" type="video/mp4"></video>
+      </div>`;
+  }).join("");
+  return `<div class="slide-media has-video" style="--ar:${ratioOf(videos[0])}">${frames}</div>`;
+}
+
+/* Mobile / Desktop toggle (shadcn Toggle Group in the Tabs style), only for projects with several videos */
+function toggleMarkup(project) {
+  const videos = videosOf(project);
+  if (videos.length < 2) return "";
+  return `<div class="tabs view-toggle" role="group" aria-label="Prototype">${videos.map((v, i) =>
+    `<button class="tab" aria-pressed="${!i}" aria-label="${v.label}" title="${v.label}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[v.label] || ""}</svg></button>`).join("")}</div>`;
 }
 
 slidesEl.innerHTML = PROJECTS.map((p, i) => `
@@ -448,9 +479,10 @@ slidesEl.innerHTML = PROJECTS.map((p, i) => `
     <div class="slide-meta">
       <div class="slide-head">
         <h1 class="heading-1">${wordMasks(p.title)}</h1>
-        <p class="paragraph-sm">${p.sub}</p>
+        <p class="paragraph-sm">${p.role ? `${p.role}<br>` : ""}${p.sub}</p>
+        ${toggleMarkup(p)}
       </div>
-      ${p.impact ? `<p class="impact"><span class="heading-1">${p.impact.value}</span><span class="paragraph-sm">${p.impact.label}</span></p>` : ""}
+      ${p.impact ? `<p class="impact">${p.impact.value ? `<span class="heading-1">${p.impact.value}</span>` : ""}<span class="paragraph-sm">${p.impact.label}</span></p>` : ""}
     </div>
     ${mediaMarkup(p)}
     <div class="slide-desc paragraph-sm">${p.desc.map(d => `<p>${d}</p>`).join("")}</div>
@@ -462,13 +494,13 @@ const bars = $$(".bar");
 
 /* Videos: nothing downloads until needed. Posters paint first, the visible project's video loads
    and plays, and once it can play through, the neighbouring projects' videos preload. */
-const videoAt = i => slides[i] && $("video", slides[i]);
+const videoAt = i => slides[i] && $(".frame:not([hidden]) video", slides[i]); /* the video on show */
 function warm(i) {
   const v = videoAt(i);
   if (v && v.preload !== "auto") { v.preload = "auto"; v.load(); }
 }
 function syncVideos() {
-  slides.forEach((s, i) => { if (i !== current) videoAt(i)?.pause(); });
+  slides.forEach((s, i) => $$("video", s).forEach(v => { if (i !== current || v !== videoAt(i)) v.pause(); }));
   const v = videoAt(current);
   if (!v) return;
   if (activeView !== "work" || document.hidden) return v.pause();
@@ -483,9 +515,27 @@ slidesEl.addEventListener("click", e => { /* reduced motion: no autoplay, tap a 
   if (v && reduceMotion.matches) v.paused ? v.play().catch(() => {}) : v.pause();
 });
 
+/* Switching prototypes: show the chosen video, resize the media box to its ratio, play it */
+slidesEl.addEventListener("click", e => {
+  const button = e.target.closest(".view-toggle .tab");
+  if (!button || button.getAttribute("aria-pressed") === "true") return;
+  const slide = button.closest(".slide");
+  const buttons = $$(".view-toggle .tab", slide);
+  const index = buttons.indexOf(button);
+  const video = videosOf(PROJECTS[slides.indexOf(slide)])[index];
+  buttons.forEach(b => b.setAttribute("aria-pressed", b === button));
+  $$(".frame", slide).forEach((frame, i) => {
+    frame.hidden = i !== index;
+    if (i !== index) { const v = $("video", frame); v.pause(); v.currentTime = 0; }
+  });
+  $(".slide-media", slide).style.setProperty("--ar", ratioOf(video));
+  animate($(".frame:not([hidden])", slide), [{ opacity: 0, transform: "scale(.985)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 560 });
+  syncVideos();
+});
+
 function revealSlide(slide, dir, delay = 0) {
   $$(".w > span", slide).forEach((el, i) => animate(el, [{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 760, delay: delay + i * 40 }));
-  animate($(".slide-head > p", slide), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: delay + 160 });
+  $$(".slide-head > p, .view-toggle", slide).forEach(el => animate(el, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: delay + 160 }));
   animate($(".slide-media", slide), [{ opacity: 0, transform: `translateX(${dir * 24}px) scale(.985)`, filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 800, delay: delay + 60 });
   $$(".slide-desc p", slide).forEach((el, i) => animate(el, RISE, { duration: 640, delay: delay + 200 + i * 70 }));
   animate($(".impact", slide), RISE, { duration: 640, delay: delay + 360 });
@@ -518,8 +568,7 @@ function goTo(index, forcedDir) {
     from.hidden = true;
     from.classList.remove("leaving");
     out?.cancel();
-    const v = $("video", from);
-    if (v) { v.pause(); v.currentTime = 0; }
+    $$("video", from).forEach(v => { v.pause(); v.currentTime = 0; });
   };
   out ? out.finished.then(finish, () => {}) : finish();
 
