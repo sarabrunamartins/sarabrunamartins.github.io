@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sara Martins</title>
-<meta name="claude:search" content="A product designer's portfolio website with two views: Work, a full-screen carousel of three case studies with title, video and description, and Initiatives, four full-width rows with a title, photo and text about team, hiring and design-system work. A contact panel opens from the top right. Minimal warm-grey layout with a dark (default) and light theme, set in Geist, built on the shadcn Nova UI kit, with subtle reveal animations.">
+<meta name="claude:search" content="A product designer's portfolio website with two views: Work, a full-screen carousel of three case studies with title, video and description, and Leadership, a numbered index of six topics about research, critique, coaching and hiring; hovering a topic opens its line and its picture follows the cursor, and on touch it works as an accordion. A contact panel opens from the top right. Minimal warm-grey layout with a dark (default) and light theme, set in Geist, built on the shadcn Nova UI kit, with subtle reveal animations.">
 <meta name="robots" content="noindex, nofollow, noimageindex"> <!-- private portfolio: keep it out of search engines -->
-<meta name="description" content="Sara Martins, principal product designer. Selected work for Printify and Farfetch, and initiatives in design culture, hiring and design systems.">
+<meta name="description" content="Sara Martins, principal product designer. Selected work for Printify and Farfetch, and leadership in research, critique, coaching and hiring.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://sarabrunamartins.github.io/">
 <meta property="og:site_name" content="Sara Martins">
 <meta property="og:title" content="Sara Martins — Principal product designer">
-<meta property="og:description" content="Selected work for Printify and Farfetch, and initiatives in design culture, hiring and design systems.">
+<meta property="og:description" content="Selected work for Printify and Farfetch, and leadership in research, critique, coaching and hiring.">
 <meta property="og:image" content="https://sarabrunamartins.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,12 +29,13 @@
    Sara Martins — portfolio
    Built from the Figma frames and the shadcn Nova UI kit (type, spacing, radius, effects).
    1. Fonts   2. Tokens   3. Base   4. Type   5. Components   6. Header
-   7. Work    8. Initiatives   9. Contact dialog   10. Motion preferences
+   7. Work    8. Leadership    9. Contact dialog   10. Motion preferences
    ========================================================================== */
 
 /* 1. Fonts ---------------------------------------------------------------- */
 @font-face { font-family: Geist; src: url(fonts/Geist-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Geist; src: url(fonts/Geist-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: Caveat; src: url(fonts/Caveat-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; } /* hand-written, only the sketch cards' words */
 
 /* 2. Tokens ----------------------------------------------------------------
    Colours: shadcn "Stone" (warm neutral) in both themes, no pure white or black.
@@ -225,42 +226,69 @@ a { color: inherit; }
   .pager .icon-btn { display: inline-flex; }
 }
 
-/* 8. Initiatives (Figma, Dec 9) -------------------------------------------
-   Full-width rows divided by a hairline: title | photo | text (4:4:3, gap 24).
-   Tablet: title on top, photo | text below. Mobile: stacked.
-   Hover highlights the row like a table row; nothing is clickable. */
-.initiatives { --bleed: var(--gutter); padding: var(--gutter) 68px 96px; }
-.rows { margin: 0; padding: 0; list-style: none; }
-.row {
-  --row-pad: 64px;
-  position: relative; isolation: isolate; display: grid; align-items: start; column-gap: var(--gutter);
-  grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr); grid-template-areas: "title photo text";
-  padding: var(--row-pad) 0;
+/* 8. Leadership -----------------------------------------------------------
+   A numbered index of topics divided by hairlines. With a mouse, hovering a topic opens its line
+   and its picture trails the cursor beside the text. On touch, or narrower than 1100px, it is an
+   accordion with the picture inside. Topics without a photo show a small sketch card instead. */
+.leadership { padding: var(--gutter) 68px 96px; }
+.index { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.topic { border-bottom: 1px solid var(--border); padding: 48px 0; }
+.topic-head {
+  display: flex; align-items: baseline; gap: var(--md); width: 100%; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: default; -webkit-tap-highlight-color: transparent;
 }
-.row:first-child { padding-top: 0; }
-.row + .row { border-top: 1px solid var(--border); }
-.row-title { grid-area: title; }
-.row-photo { grid-area: photo; aspect-ratio: 10 / 7; overflow: hidden; background: var(--placeholder); }
-.row-photo img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
-.row-text { grid-area: text; }
-.row::before { /* hover highlight: 24px around the content, bleeding past the row's edges */
-  content: ""; position: absolute; z-index: -1; inset: calc(var(--row-pad) - var(--gutter)) calc(-1 * var(--bleed));
-  background: var(--hover); border-radius: var(--r-2xl); opacity: 0; transition: opacity 200ms ease; pointer-events: none;
-}
-.row:first-child::before { top: calc(-1 * var(--gutter)); }
-@media (hover: hover) and (pointer: fine) {
-  .row:hover::before { opacity: 1; }
-}
-.row.await .row-title, .row.await .row-photo, .row.await .row-text p { opacity: 0; } /* hidden until revealed on scroll */
+.topic-head:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: var(--r-sm); }
+.topic-num { flex: none; width: 32px; color: var(--muted-foreground); }
+.topic-title { transition: transform 500ms var(--ease-out), color 300ms ease; }
+.index:hover .topic:not(.on) .topic-title { color: var(--muted-foreground); } /* the others step back while one is open */
+.topic.on .topic-title { transform: translateX(8px); }
+.topic-plus { display: none; flex: none; align-self: center; margin-left: auto; width: 20px; height: 20px; color: var(--muted-foreground); transition: transform 400ms var(--ease-out); }
+.topic.on .topic-plus { transform: rotate(45deg); }
+.topic-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease-out); }
+.topic.on .topic-body { grid-template-rows: 1fr; }
+.topic-body > div { overflow: hidden; max-width: 576px; padding: 0 8px 0 48px; } /* 8px on the right leaves room for the nudge */
+.topic-text { padding-top: var(--md); opacity: 0; transition: opacity 400ms ease, transform 500ms var(--ease-out); }
+.topic.on .topic-text { opacity: 1; transform: translateX(8px); transition-delay: 120ms, 0ms; } /* moves with the title */
+.topic-inline { display: none; margin-top: var(--md); aspect-ratio: 10 / 7; }
 
-@media (min-width: 768px) and (max-width: 1199px) {
-  .row { --row-pad: 48px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "title title" "photo text"; row-gap: var(--gutter); }
+/* The picture that trails the cursor (placed by script, never over the text) */
+.trail { position: fixed; z-index: 10; left: 0; top: 0; width: 440px; aspect-ratio: 10 / 7; pointer-events: none; opacity: 0; transition: opacity 250ms ease; }
+.trail.show { opacity: 1; }
+.trail > * { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease; }
+.trail > .on { opacity: 1; }
+.visual { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; user-select: none; -webkit-user-drag: none; }
+
+/* Sketch cards: a hand-written illustration of the work, in the site's colours */
+.sketch {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--md); padding: 32px;
+  background: var(--muted); border: 1px solid var(--border); border-radius: 4px; color: var(--foreground); text-align: center;
+  font-family: Caveat, cursive; font-weight: 500;
 }
-@media (max-width: 767px) {
-  .row { --row-pad: 48px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "photo" "text"; row-gap: var(--gutter); }
+.sketch-book svg { width: 144px; height: 144px; }
+.sketch-q { font-size: 32px; line-height: 36px; }
+.sketch-scale { display: flex; gap: 18px; font-size: 28px; line-height: 32px; }
+.sketch-scale span { position: relative; }
+.sketch-scale svg { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.sketch-ends { display: flex; justify-content: space-between; width: 100%; max-width: 250px; font-size: 22px; color: var(--muted-foreground); }
+.sketch-chips { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sketch-chips span { padding: 4px var(--md); border: 1.5px solid var(--muted-foreground); border-radius: 16px 12px 18px 10px; font-size: 28px; line-height: 32px; transform: rotate(-1.5deg); }
+.sketch-chips span:nth-child(even) { transform: rotate(1.2deg); }
+
+/* Touch, or too narrow for a picture beside the text: an accordion */
+@media (hover: none), (max-width: 1099px) {
+  .trail { display: none; }
+  .topic-head { cursor: pointer; }
+  .topic-plus, .topic-inline { display: block; }
+  .topic-inline:has(.sketch:not(.sketch-book)) { aspect-ratio: auto; }
 }
 @media (max-width: 599px) {
-  .initiatives { --bleed: var(--md); padding: var(--gutter) var(--md) 64px; }
+  .leadership { padding: var(--gutter) var(--md) 64px; }
+  .topic { padding: var(--gutter) 0; }
+  .topic-title { font-size: 26px; line-height: 26px; letter-spacing: -1px; } /* heading-2 */
+  .sketch { padding: 20px; }
+  .sketch-q { font-size: 26px; line-height: 30px; }
+  .sketch-scale { gap: 12px; }
+  .sketch-chips span { font-size: 24px; }
 }
 
 /* 9. Contact dialog (Dialog - Nova: 390 wide, anchored 11px under Contact) - */
@@ -292,7 +320,7 @@ a { color: inherit; }
   <nav class="tabs" role="tablist" aria-label="Sections" data-intro>
     <span class="tab-indicator" aria-hidden="true"></span>
     <button class="tab paragraph-sm-medium" role="tab" id="tab-work" aria-controls="work-panel" data-view="work">Work</button>
-    <button class="tab paragraph-sm-medium" role="tab" id="tab-initiatives" aria-controls="initiatives-panel" data-view="initiatives">Initiatives</button>
+    <button class="tab paragraph-sm-medium" role="tab" id="tab-leadership" aria-controls="leadership-panel" data-view="leadership">Leadership</button>
   </nav>
   <div class="actions" data-intro>
     <button class="icon-btn sm theme-toggle" id="theme-toggle" aria-label="Switch to light mode">
@@ -318,40 +346,10 @@ a { color: inherit; }
     </div>
   </section>
 
-  <!-- Initiatives -->
-  <section class="initiatives view" id="initiatives-panel" role="tabpanel" aria-labelledby="tab-initiatives" hidden>
-    <ul class="rows">
-      <li class="row">
-        <h2 class="row-title heading-2">Rituals that raise the bar</h2>
-        <div class="row-photo"><img src="assets/rituals.webp" width="1400" height="1050" alt="Sara smiling across the table during an in-person session" loading="lazy"></div>
-        <div class="row-text paragraph">
-          <p>I keep experimenting with how the team gives feedback: silent critique, in-person critique whenever we can get together, and critique as a tool for generating ideas, not just a final check.</p>
-          <p>I also brought design sprints into the company and co-ran user interviews at company events and beyond, so teams make decisions together and hear from users first-hand.</p>
-        </div>
-      </li>
-      <li class="row">
-        <h2 class="row-title heading-2">AI learning chats</h2>
-        <div class="row-photo"><img src="assets/learning-fridays.webp" width="1400" height="872" alt="Learning Fridays illustration: a pencil on a lilac background" loading="lazy"></div>
-        <div class="row-text paragraph">
-          <p>I started bringing the design team together to talk about how AI is changing the way we work and share the tools and techniques we were each discovering individually.</p>
-          <p>One of the problems we solved on those sessions was a familiar frustration: research was hard to find because it lived in private folders. We made it open and one prompt away.</p>
-        </div>
-      </li>
-      <li class="row">
-        <h2 class="row-title heading-2">Building talent pipeline</h2>
-        <div class="row-photo"><img src="assets/uni-talks.webp" width="1228" height="854" alt="Sara presenting app screens on a projector at a university" loading="lazy"></div>
-        <div class="row-text paragraph">
-          <p>At the time, Portugal had no dedicated UX design degree. When my company struggled to hire product designers, I started speaking at universities to introduce students to the career and our team. I also reviewed portfolios and interviewed candidates. Along the way, I discovered how much I love showing the next generation of designers what’s possible.</p>
-        </div>
-      </li>
-      <li class="row">
-        <h2 class="row-title heading-2">Native design system</h2>
-        <div class="row-photo"><img src="assets/design-system.webp" width="1400" height="919" alt="Printify app design system: colour palette, buttons, cards, spacing grid and illustrations" loading="lazy"></div>
-        <div class="row-text paragraph">
-          <p>Printify’s design system felt like the web on iOS and Android. As someone who watches WWDC and Google I/O for fun, I jumped at the chance to rebuild it around native patterns while keeping the brand intact. The system kept growing after I left.</p>
-        </div>
-      </li>
-    </ul>
+  <!-- Leadership: topics are rendered from LEADERSHIP in the script below -->
+  <section class="leadership view" id="leadership-panel" role="tabpanel" aria-labelledby="tab-leadership" hidden>
+    <ol class="index" id="index"></ol>
+    <div class="trail" id="trail" aria-hidden="true"></div>
   </section>
 </main>
 
@@ -375,7 +373,7 @@ a { color: inherit; }
 <script>
 {
 /* ==========================================================================
-   1. Content   2. Helpers   3. Work carousel   4. Initiatives
+   1. Content   2. Helpers   3. Work carousel   4. Leadership
    5. Views (tabs)   6. Contact   7. Theme   8. Keyboard   9. Start
    ========================================================================== */
 
@@ -418,6 +416,38 @@ const PROJECTS = [
     ],
     impact: { label: "Most Private Clients who requested once requested again." }
   }
+];
+
+/* Leadership topics: a photo, or a hand-drawn sketch card for topics without one */
+const SKETCHES = {
+  usability: `<div class="sketch" role="img" aria-label="Sketch of a survey question rated 6 out of 7">
+      <p class="sketch-q">This app meets my needs.</p>
+      <p class="sketch-scale">${[1, 2, 3, 4, 5, 6, 7].map(n => n === 6
+        ? `<span>6<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M21 4c-9-1-17 5-17 15 0 9 7 16 16 16 10 0 16-7 16-16C36 10 28 4 18 6"/></svg></span>`
+        : `<span>${n}</span>`).join("")}</p>
+      <p class="sketch-ends"><span>Disagree</span><span>Agree</span></p>
+    </div>`,
+  critique: `<div class="sketch" role="img" aria-label="Sketch of four critique formats">
+      <p class="sketch-chips"><span>Silent crit</span><span>Presentation crit</span><span>In-person crit</span><span>Brainstorm crit</span></p>
+    </div>`,
+  research: `<div class="sketch sketch-book" role="img" aria-label="Sketch of an open book">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/></svg>
+    </div>`
+};
+
+const LEADERSHIP = [
+  { title: "Measuring usability", sketch: "usability",
+    text: "Co-created a UMUX survey that made usability a tracked metric, which we used to prioritise fixes and prove improvements." },
+  { title: "Closer to users", photo: { src: "assets/rituals.webp", alt: "Sara interviewing a user in person" },
+    text: "Organised in-person user interviews at company events and beyond, from scripts to findings, so designers, PMs and engineers heard from users first-hand." },
+  { title: "Critique", sketch: "critique",
+    text: "Reshaped critique around the stage of the work, so designers shared earlier and crits became a safe space for rough ideas." },
+  { title: "Coaching", photo: { src: "assets/design-system.webp", alt: "Printify app design system: colour palette, buttons, cards, spacing grid and illustrations" },
+    text: "Coached a designer to lead Printify’s native iOS and Android design system, replacing web patterns that felt foreign on mobile." },
+  { title: "Findable research", sketch: "research",
+    text: "Brought the team’s research into one place, searchable with AI, so designers and PMs based decisions on what we already knew instead of starting from scratch." },
+  { title: "Talent pipeline", photo: { src: "assets/uni-talks.webp", alt: "Sara presenting app screens on a projector at a university" },
+    text: "Portugal had no UX degree, so I built a university pipeline through talks, portfolio reviews and interviews." }
 ];
 
 /* 2. Helpers -------------------------------------------------------------- */
@@ -595,37 +625,89 @@ slidesEl.addEventListener("pointerup", e => {
 });
 slidesEl.addEventListener("pointercancel", () => { swipeX = null; });
 
-/* 4. Initiatives: rows rise in as they scroll into view ------------------- */
-const rows = $$(".row");
-let rowObserver = null;
+/* 4. Leadership: an index; hover (or focus) opens a topic, touch makes it an accordion */
+const indexEl = $("#index");
+const trail = $("#trail");
+const accordion = matchMedia("(hover: none), (max-width: 1099px)");
+const PLUS = '<svg class="topic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
+const visualOf = (t, lazy) => t.photo
+  ? `<img class="visual" ${lazy ? "data-src" : "src"}="${t.photo.src}" alt="${t.photo.alt}"${lazy ? "" : ' loading="lazy"'}>`
+  : SKETCHES[t.sketch];
 
-function revealRows(delay = 0) {
-  rowObserver?.disconnect();
-  rows.forEach(r => r.getAnimations({ subtree: true }).forEach(a => a.cancel()));
-  if (reduceMotion.matches || !("IntersectionObserver" in window)) return rows.forEach(r => r.classList.remove("await"));
+indexEl.innerHTML = LEADERSHIP.map((t, i) => `
+  <li class="topic">
+    <button class="topic-head" aria-expanded="false" aria-controls="topic-${i}">
+      <span class="topic-num paragraph-sm">${String(i + 1).padStart(2, "0")}</span>
+      <h2 class="topic-title heading-1">${t.title}</h2>${PLUS}
+    </button>
+    <div class="topic-body" id="topic-${i}"><div><div class="topic-text">
+      <p class="paragraph">${t.text}</p>
+      <div class="topic-inline">${visualOf(t, false)}</div>
+    </div></div></div>
+  </li>`).join("");
+trail.innerHTML = LEADERSHIP.map(t => visualOf(t, true)).join(""); /* photos load on the first hover */
 
-  rows.forEach(r => r.classList.add("await"));
-  let firstBatch = true;
-  rowObserver = new IntersectionObserver(entries => {
-    let order = 0;
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const row = entry.target;
-      const start = (firstBatch ? delay : 0) + order++ * 90;
-      rowObserver.unobserve(row);
-      row.classList.remove("await");
-      animate($(".row-photo", row), RISE_LARGE, { duration: 800, delay: start });
-      $$(".row-title, .row-text p", row).forEach((el, j) => animate(el, RISE, { duration: 640, delay: start + 140 + j * 60 }));
-    });
-    firstBatch = false;
-  }, { rootMargin: "0px 0px -8% 0px" });
-  rows.forEach(r => rowObserver.observe(r));
+const topics = $$(".topic", indexEl);
+const trailItems = [...trail.children];
+function openTopic(index) {
+  topics.forEach((t, i) => {
+    t.classList.toggle("on", i === index);
+    $(".topic-head", t).setAttribute("aria-expanded", i === index);
+  });
+  trailItems.forEach((item, i) => item.classList.toggle("on", i === index));
+  trail.classList.toggle("show", index >= 0 && !accordion.matches);
+}
+
+topics.forEach((topic, i) => {
+  const head = $(".topic-head", topic);
+  topic.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && !accordion.matches) openTopic(i); });
+  head.addEventListener("focus", () => { if (!accordion.matches) openTopic(i); });
+  head.addEventListener("click", () => { if (accordion.matches) openTopic(topic.classList.contains("on") ? -1 : i); });
+});
+indexEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !accordion.matches) openTopic(-1); });
+indexEl.addEventListener("focusout", e => { if (!accordion.matches && !indexEl.contains(e.relatedTarget)) openTopic(-1); });
+accordion.addEventListener("change", () => openTopic(-1));
+
+/* The picture trails the cursor a little and tilts with its speed. It stays beside the text,
+   shrinking on smaller screens rather than covering it, and below the sticky header. */
+let pointerX = 0, pointerY = 0, trailX = 0, trailY = 0, trailing = false;
+function follow() {
+  const dx = pointerX - trailX;
+  trailX += dx * .14;
+  trailY += (pointerY - trailY) * .14;
+  const textEdge = indexEl.getBoundingClientRect().left + 576 + 40;
+  const width = Math.min(440, innerWidth - 68 - textEdge);
+  const x = Math.min(Math.max(trailX + 48, textEdge), innerWidth - 68 - width);
+  const y = Math.min(Math.max(trailY - width * .35, 72 + 8), innerHeight - width * .75);
+  trail.style.width = width + "px";
+  trail.style.transform = `translate(${x}px, ${y}px) rotate(${reduceMotion.matches ? 0 : Math.max(-6, Math.min(6, dx * .04))}deg)`;
+  trailing = trail.classList.contains("show") || Math.abs(dx) > .5;
+  if (trailing) requestAnimationFrame(follow);
+}
+indexEl.addEventListener("pointermove", e => {
+  pointerX = e.clientX;
+  pointerY = e.clientY;
+  if (!trailing && !accordion.matches) {
+    if (!trailX) { trailX = pointerX; trailY = pointerY; }
+    trailing = true;
+    requestAnimationFrame(follow);
+  }
+});
+indexEl.addEventListener("pointerenter", () => {
+  $$("[data-src]", trail).forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+}, { once: true });
+
+function revealLeadership(delay = 0) {
+  openTopic(-1);
+  topics.forEach(t => t.getAnimations().forEach(a => a.cancel()));
+  topics.forEach((t, i) => animate(t, RISE, { duration: 640, delay: delay + i * 70 }));
 }
 
 /* 5. Views (tabs) ---------------------------------------------------------- */
 const tabs = $$(".site-header .tab");
 const indicator = $(".site-header .tab-indicator");
-const VIEWS = ["work", "initiatives"];
+const VIEWS = ["work", "leadership"];
+const viewFromHash = () => { const v = location.hash.slice(1); return v === "initiatives" ? "leadership" : v; }; /* old links still work */
 let activeView = null;
 
 function placeIndicator(tab) {
@@ -634,7 +716,7 @@ function placeIndicator(tab) {
 }
 
 function revealView(view, delay = 0) {
-  view === "work" ? revealSlide(slides[current], 1, delay) : revealRows(delay);
+  view === "work" ? revealSlide(slides[current], 1, delay) : revealLeadership(delay);
 }
 
 function showView(view, { initial = false } = {}) {
@@ -679,7 +761,7 @@ tabs.forEach(tab => {
   });
 });
 addEventListener("hashchange", () => {
-  const view = location.hash.slice(1);
+  const view = viewFromHash();
   if (VIEWS.includes(view)) { indicator.classList.add("animate"); showView(view); }
 });
 addEventListener("resize", () => {
@@ -751,7 +833,7 @@ document.addEventListener("keydown", e => {
 function start() {
   root.classList.remove("intro");
   $$("[data-intro]").forEach((el, i) => animate(el, [{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 70 }));
-  const view = location.hash.slice(1);
+  const view = viewFromHash();
   showView(VIEWS.includes(view) ? view : "work", { initial: true });
 }
 syncThemeLabel();
